@@ -1,7 +1,50 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { Badge } from "../components/ui/Badge";
+import { ButtonLink } from "../components/ui/Button";
+import { Card } from "../components/ui/Card";
+import { type Column, DataTable } from "../components/ui/DataTable";
+import { FilterInput } from "../components/ui/Input";
+import { Select } from "../components/ui/Select";
 import { api } from "../lib/api";
 import type { Event, Participant } from "../types";
+
+const baseColumns: Column<Participant>[] = [
+  {
+    header: "Nome",
+    className: "px-4 py-3 text-sm font-medium text-slate-900",
+    render: (p) => p.name,
+  },
+  {
+    header: "E-mail",
+    render: (p) => p.email,
+  },
+];
+
+function ParticipantActions({
+  participant,
+  onRemove,
+}: {
+  participant: Participant;
+  onRemove: (id: string) => void;
+}) {
+  return (
+    <div className="flex gap-3">
+      <Link
+        to={`/participantes/${participant.id}/editar`}
+        className="text-xs text-slate-700 hover:text-slate-900 font-medium"
+      >
+        Editar
+      </Link>
+      <button
+        onClick={() => onRemove(participant.id)}
+        className="text-xs text-slate-500 hover:text-slate-800 font-medium"
+      >
+        Remover
+      </button>
+    </div>
+  );
+}
 
 export default function Participants() {
   const [participants, setParticipants] = useState<Participant[]>([]);
@@ -49,30 +92,44 @@ export default function Participants() {
     return events.find((e) => e.id === eventId)?.name ?? "—";
   }
 
+  const columns: Column<Participant>[] = [
+    ...baseColumns,
+    {
+      header: "Evento",
+      render: (p) => eventName(p.eventId),
+    },
+    {
+      header: "Check-in",
+      render: (p) => (
+        <Badge variant={p.checkedIn ? "active" : "inactive"}>
+          {p.checkedIn ? "Feito" : "Não feito"}
+        </Badge>
+      ),
+    },
+    {
+      header: "Ações",
+      render: (p) => <ParticipantActions participant={p} onRemove={remove} />,
+    },
+  ];
+
   return (
     <div className="space-y-5 max-w-6xl">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold text-slate-900">Participantes</h1>
-        <Link
-          to="/participantes/novo"
-          className="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
-        >
-          Novo Participante
-        </Link>
+        <ButtonLink to="/participantes/novo">Novo Participante</ButtonLink>
       </div>
 
       <div className="flex gap-3 flex-wrap">
-        <input
+        <FilterInput
+          className="flex-1 min-w-48"
           type="text"
           placeholder="Buscar por nome ou e-mail..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="flex-1 min-w-48 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
         />
-        <select
+        <Select
           value={eventFilter}
           onChange={(e) => setEventFilter(e.target.value)}
-          className="px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 bg-white"
         >
           <option value="">Todos os eventos</option>
           {events.map((ev) => (
@@ -80,88 +137,27 @@ export default function Participants() {
               {ev.name}
             </option>
           ))}
-        </select>
-        <select
+        </Select>
+        <Select
           value={checkinFilter}
           onChange={(e) => setCheckinFilter(e.target.value)}
-          className="px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 bg-white"
         >
           <option value="">Todos</option>
           <option value="done">Check-in feito</option>
           <option value="pending">Sem check-in</option>
-        </select>
+        </Select>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-        {loading ? (
-          <div className="p-10 text-center text-slate-500 text-sm">
-            Carregando...
-          </div>
-        ) : error ? (
-          <div className="p-10 text-center text-slate-600 text-sm">{error}</div>
-        ) : filtered.length === 0 ? (
-          <div className="p-10 text-center text-slate-500 text-sm">
-            Nenhum participante encontrado.
-          </div>
-        ) : (
-          <table className="w-full">
-            <thead className="bg-slate-50 border-b border-slate-200">
-              <tr>
-                {["Nome", "E-mail", "Evento", "Check-in", "Ações"].map((h) => (
-                  <th
-                    key={h}
-                    className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide"
-                  >
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {filtered.map((p) => (
-                <tr key={p.id} className="hover:bg-slate-50 transition-colors">
-                  <td className="px-4 py-3 text-sm font-medium text-slate-900">
-                    {p.name}
-                  </td>
-                  <td className="px-4 py-3 text-sm text-slate-600">
-                    {p.email}
-                  </td>
-                  <td className="px-4 py-3 text-sm text-slate-600">
-                    {eventName(p.eventId)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${
-                        p.checkedIn
-                          ? "bg-slate-200 text-slate-700"
-                          : "bg-slate-100 text-slate-600"
-                      }`}
-                    >
-                      {p.checkedIn ? "Feito" : "Não feito"}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex gap-3">
-                      <Link
-                        to={`/participantes/${p.id}/editar`}
-                        className="text-xs text-slate-700 hover:text-slate-900 font-medium"
-                      >
-                        Editar
-                      </Link>
-                      <button
-                        onClick={() => remove(p.id)}
-                        className="text-xs text-slate-500 hover:text-slate-800 font-medium"
-                      >
-                        Remover
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+      <Card className="overflow-hidden">
+        <DataTable<Participant>
+          columns={columns}
+          data={filtered}
+          keyFn={(p) => p.id}
+          loading={loading}
+          error={error}
+          emptyMessage="Nenhum participante encontrado."
+        />
+      </Card>
     </div>
   );
 }
