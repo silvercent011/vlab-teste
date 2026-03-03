@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { Button } from "../components/ui/Button";
+import { Card } from "../components/ui/Card";
+import { FormError } from "../components/ui/FormError";
+import { FormField } from "../components/ui/FormField";
+import { Input } from "../components/ui/Input";
+import { PageHeader } from "../components/ui/PageHeader";
+import { PageLoading } from "../components/ui/PageStatus";
+import { Select } from "../components/ui/Select";
 import { api } from "../lib/api";
 import type { Event, Participant } from "../types";
 
@@ -70,53 +78,38 @@ export default function ParticipantForm() {
     }
   }
 
-  if (loading) return <p className="text-slate-500">Carregando...</p>;
+  if (loading) return <PageLoading />;
 
   return (
     <div className="max-w-lg space-y-5">
-      <div>
-        <Link
-          to="/participantes"
-          className="text-xs text-slate-500 hover:text-slate-700"
-        >
-          Voltar para Participantes
-        </Link>
-        <h1 className="text-xl font-bold text-slate-900 mt-1">
-          {isEdit ? "Editar Participante" : "Novo Participante"}
-        </h1>
-      </div>
+      <PageHeader
+        title={isEdit ? "Editar Participante" : "Novo Participante"}
+        backTo="/participantes"
+        backLabel="Voltar para Participantes"
+      />
 
-      <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
-        <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
-            Nome
-          </label>
-          <input
+      <Card className="p-6 space-y-4">
+        <FormField label="Nome">
+          <Input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
           />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
-            E-mail
-          </label>
-          <input
+        </FormField>
+
+        <FormField label="E-mail">
+          <Input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
           />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
-            {isEdit ? "Transferir para evento" : "Evento"}
-          </label>
-          <select
+        </FormField>
+
+        <FormField label={isEdit ? "Transferir para evento" : "Evento"}>
+          <Select
+            className="w-full"
             value={eventId}
             onChange={(e) => setEventId(e.target.value)}
-            className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 bg-white"
           >
             <option value="">Selecione um evento</option>
             {events.map((ev) => (
@@ -124,8 +117,9 @@ export default function ParticipantForm() {
                 {ev.name}
               </option>
             ))}
-          </select>
-        </div>
+          </Select>
+        </FormField>
+
         <div className="flex items-center gap-2">
           <input
             type="checkbox"
@@ -139,11 +133,7 @@ export default function ParticipantForm() {
           </label>
         </div>
 
-        {error && (
-          <p className="text-sm text-slate-700 bg-slate-100 border border-slate-300 px-3 py-2 rounded-lg">
-            {error}
-          </p>
-        )}
+        <FormError message={error} />
 
         <div className="flex justify-end gap-3 pt-2">
           <Link
@@ -152,15 +142,11 @@ export default function ParticipantForm() {
           >
             Cancelar
           </Link>
-          <button
-            onClick={save}
-            disabled={saving}
-            className="px-4 py-2 bg-slate-800 hover:bg-slate-900 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
-          >
-            {saving ? "Salvando..." : "Salvar"}
-          </button>
+          <Button onClick={save} loading={saving} loadingText="Salvando...">
+            Salvar
+          </Button>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }
