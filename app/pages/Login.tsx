@@ -1,5 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { Button } from "../components/ui/Button";
+import { Card } from "../components/ui/Card";
+import { FormError } from "../components/ui/FormError";
+import { FormField } from "../components/ui/FormField";
+import { Input } from "../components/ui/Input";
 import { useAuth } from "../contexts/AuthContext";
 
 export default function Login() {
@@ -36,16 +41,10 @@ export default function Login() {
           </p>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-8">
+        <Card className="shadow-sm p-8">
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label
-                htmlFor="login-email"
-                className="block text-sm font-medium text-slate-700 mb-1"
-              >
-                E-mail
-              </label>
-              <input
+            <FormField label="E-mail" htmlFor="login-email">
+              <Input
                 id="login-email"
                 type="email"
                 value={email}
@@ -53,43 +52,32 @@ export default function Login() {
                 required
                 autoFocus
                 placeholder="seu@email.com"
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 focus:border-transparent"
               />
-            </div>
+            </FormField>
 
-            <div>
-              <label
-                htmlFor="login-password"
-                className="block text-sm font-medium text-slate-700 mb-1"
-              >
-                Senha
-              </label>
-              <input
+            <FormField label="Senha" htmlFor="login-password">
+              <Input
                 id="login-password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 placeholder="••••••••"
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 focus:border-transparent"
               />
-            </div>
+            </FormField>
 
-            {error && (
-              <p className="text-sm text-slate-700 bg-slate-100 border border-slate-300 px-3 py-2 rounded-lg">
-                {error}
-              </p>
-            )}
+            <FormError message={error} />
 
-            <button
+            <Button
               type="submit"
-              disabled={loading}
-              className="w-full bg-slate-800 hover:bg-slate-900 disabled:opacity-50 text-white font-medium py-2 rounded-lg text-sm transition-colors"
+              loading={loading}
+              loadingText="Entrando..."
+              className="w-full"
             >
-              {loading ? "Entrando..." : "Entrar"}
-            </button>
+              Entrar
+            </Button>
           </form>
-        </div>
+        </Card>
       </div>
     </div>
   );
