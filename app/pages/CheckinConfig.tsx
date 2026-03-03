@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
+import { Badge } from "../components/ui/Badge";
+import { Button } from "../components/ui/Button";
+import { Card } from "../components/ui/Card";
+import { FormError } from "../components/ui/FormError";
+import { FormField } from "../components/ui/FormField";
+import { Input } from "../components/ui/Input";
+import { PageHeader } from "../components/ui/PageHeader";
+import { PageError, PageLoading } from "../components/ui/PageStatus";
 import { api } from "../lib/api";
 import type { CheckinRule, Event } from "../types";
 import { getAlerts, windowsOverlap } from "../utils/checkin";
@@ -134,27 +142,17 @@ export default function CheckinConfig() {
     }
   }
 
-  if (loading) return <p className="text-slate-500">Carregando...</p>;
-  if (error) return <p className="text-slate-600">{error}</p>;
+  if (loading) return <PageLoading />;
+  if (error) return <PageError message={error} />;
 
   return (
     <div className="space-y-5 max-w-3xl">
-      <div>
-        <Link
-          to="/eventos"
-          className="text-xs text-slate-500 hover:text-slate-700"
-        >
-          Voltar para Eventos
-        </Link>
-        <h1 className="text-xl font-bold text-slate-900 mt-1">
-          Regras de Check-in
-        </h1>
-        {event && (
-          <p className="text-sm text-slate-500 mt-0.5">
-            {event.name} · {event.location}
-          </p>
-        )}
-      </div>
+      <PageHeader
+        title="Regras de Check-in"
+        backTo="/eventos"
+        backLabel="Voltar para Eventos"
+        subtitle={event ? `${event.name} · ${event.location}` : undefined}
+      />
 
       {alerts.length > 0 && (
         <div className="bg-slate-100 border border-slate-300 rounded-xl p-4 space-y-1">
@@ -172,19 +170,15 @@ export default function CheckinConfig() {
           {rules.filter((r) => r.active).length} de {rules.length} regras ativas
         </p>
         <div className="flex gap-3">
-          <button
-            onClick={openCreate}
-            className="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
-          >
-            + Adicionar Regra
-          </button>
-          <button
+          <Button onClick={openCreate}>+ Adicionar Regra</Button>
+          <Button
+            variant="secondary"
             onClick={saveAll}
-            disabled={saving}
-            className="bg-slate-700 hover:bg-slate-800 disabled:opacity-50 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+            loading={saving}
+            loadingText="Salvando..."
           >
-            {saving ? "Salvando..." : "Salvar"}
-          </button>
+            Salvar
+          </Button>
         </div>
       </div>
 
@@ -201,63 +195,46 @@ export default function CheckinConfig() {
       )}
 
       {formOpen && (
-        <div className="bg-white rounded-xl border border-slate-300 p-5 space-y-4">
+        <Card className="border-slate-300 p-5 space-y-4">
           <h2 className="text-sm font-semibold text-slate-900">
             {editingRule ? "Editar Regra" : "Nova Regra"}
           </h2>
 
-          <div>
-            <label
-              htmlFor="rule-name"
-              className="block text-sm font-medium text-slate-700 mb-1"
-            >
-              Nome da regra
-            </label>
-            <input
+          <FormField label="Nome da regra" htmlFor="rule-name">
+            <Input
               id="rule-name"
               type="text"
               value={ruleName}
               onChange={(e) => setRuleName(e.target.value)}
               placeholder="Ex: QR Code, Documento, Lista Impressa..."
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
             />
-          </div>
+          </FormField>
 
           <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label
-                htmlFor="rule-open"
-                className="block text-sm font-medium text-slate-700 mb-1"
-              >
-                Liberar (min antes do início)
-              </label>
-              <input
+            <FormField
+              label="Liberar (min antes do início)"
+              htmlFor="rule-open"
+            >
+              <Input
                 id="rule-open"
                 type="number"
                 min={0}
                 value={openMinutesBefore}
                 onChange={(e) => setOpenMinutesBefore(Number(e.target.value))}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
               />
-            </div>
-            <div>
-              <label
-                htmlFor="rule-close"
-                className="block text-sm font-medium text-slate-700 mb-1"
-              >
-                Encerrar (min após início)
-              </label>
-              <input
+            </FormField>
+            <FormField
+              label="Encerrar (min após início)"
+              htmlFor="rule-close"
+              hint="Negativo = fecha antes do início"
+            >
+              <Input
                 id="rule-close"
                 type="number"
                 value={closeMinutesAfter}
                 onChange={(e) => setCloseMinutesAfter(Number(e.target.value))}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
               />
-              <p className="text-xs text-slate-400 mt-1">
-                Negativo = fecha antes do início
-              </p>
-            </div>
+            </FormField>
           </div>
 
           <div className="flex gap-6">
@@ -281,33 +258,21 @@ export default function CheckinConfig() {
             </label>
           </div>
 
-          {formError && (
-            <p className="text-sm text-slate-700 bg-slate-100 border border-slate-300 px-3 py-2 rounded-lg">
-              {formError}
-            </p>
-          )}
+          <FormError message={formError} />
 
           <div className="flex justify-end gap-3 pt-2">
-            <button
-              onClick={closeForm}
-              className="px-4 py-2 text-sm text-slate-600 hover:text-slate-900"
-            >
+            <Button variant="ghost" onClick={closeForm}>
               Cancelar
-            </button>
-            <button
-              onClick={saveRule}
-              className="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium rounded-lg transition-colors"
-            >
-              Salvar
-            </button>
+            </Button>
+            <Button onClick={saveRule}>Salvar</Button>
           </div>
-        </div>
+        </Card>
       )}
 
       {rules.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200 p-10 text-center text-slate-500 text-sm">
+        <Card className="p-10 text-center text-slate-500 text-sm">
           Nenhuma regra configurada. Clique em "Adicionar Regra" para começar.
-        </div>
+        </Card>
       ) : (
         <div className="space-y-3">
           {rules.map((rule) => (
@@ -346,9 +311,9 @@ function RuleCard({
       : `Fecha ${Math.abs(rule.closeMinutesAfter)}min antes do início`);
 
   return (
-    <div
-      className={`bg-white rounded-xl border p-4 transition-colors ${
-        conflicted ? "border-slate-400 bg-slate-50/50" : "border-slate-200"
+    <Card
+      className={`p-4 transition-colors ${
+        conflicted ? "border-slate-400 bg-slate-50/50" : ""
       }`}
     >
       <div className="flex items-start justify-between gap-4">
@@ -359,25 +324,11 @@ function RuleCard({
             >
               {rule.name}
             </span>
-            {rule.required ? (
-              <span className="text-xs bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded font-medium">
-                Obrigatória
-              </span>
-            ) : (
-              <span className="text-xs bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-medium">
-                Opcional
-              </span>
-            )}
-            {!rule.active && (
-              <span className="text-xs bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded">
-                Inativa
-              </span>
-            )}
-            {conflicted && (
-              <span className="text-xs bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">
-                Conflito
-              </span>
-            )}
+            <Badge variant={rule.required ? "active" : "inactive"}>
+              {rule.required ? "Obrigatória" : "Opcional"}
+            </Badge>
+            {!rule.active && <Badge variant="muted">Inativa</Badge>}
+            {conflicted && <Badge variant="inactive">Conflito</Badge>}
           </div>
           <p
             className={`text-xs text-slate-500 mt-1 ${!rule.active ? "opacity-40" : ""}`}
@@ -415,6 +366,6 @@ function RuleCard({
           </button>
         </div>
       </div>
-    </div>
+    </Card>
   );
 }
