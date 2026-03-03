@@ -1,0 +1,13 @@
+{
+  "extends": ["nitro/tsconfig"],
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "verbatimModuleSyntax": false,
+    "noUnusedLocals": false,
+    "noImplicitReturns": false,
+    "paths": {
+      "~/*": ["./*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx"]
+}
