@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { Card } from "../components/ui/Card";
+import { PageError, PageLoading } from "../components/ui/PageStatus";
 import { api } from "../lib/api";
 import type { DashboardData } from "../types";
 
@@ -16,8 +18,8 @@ export default function Dashboard() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <p className="text-slate-500">Carregando...</p>;
-  if (error) return <p className="text-slate-600">{error}</p>;
+  if (loading) return <PageLoading />;
+  if (error) return <PageError message={error} />;
   if (!data) return null;
 
   return (
@@ -34,7 +36,7 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-xl border border-slate-200 p-5">
+        <Card className="p-5">
           <h2 className="font-semibold text-slate-900 mb-4 text-sm">
             Próximos Eventos
           </h2>
@@ -64,9 +66,9 @@ export default function Dashboard() {
           >
             Ver todos →
           </Link>
-        </div>
+        </Card>
 
-        <div className="bg-white rounded-xl border border-slate-200 p-5">
+        <Card className="p-5">
           <h2 className="font-semibold text-slate-900 mb-4 text-sm">
             Check-ins Recentes
           </h2>
@@ -91,7 +93,7 @@ export default function Dashboard() {
           >
             Ver todos →
           </Link>
-        </div>
+        </Card>
       </div>
     </div>
   );
@@ -99,9 +101,9 @@ export default function Dashboard() {
 
 function StatCard({ label, value }: { label: string; value: number }) {
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-5">
+    <Card className="p-5">
       <p className="text-slate-500 text-xs">{label}</p>
       <p className="text-3xl font-bold text-slate-900 mt-1">{value}</p>
-    </div>
+    </Card>
   );
 }
